@@ -1,1 +1,155 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tony Higher Lower Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f1c;color:#edf4ff;font-family:Arial,sans-serif;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:22px;color:#36d99a}
+h2{font-size:17px;margin-top:0}
+p{color:#9aabc0}
+.card{background:#111d2e;border:1px solid #263b52;border-radius:13px;padding:16px;margin:14px 0}
+.status{color:#ffca62;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0b192a;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:21px;margin-top:8px}
+label{display:block;margin:12px 0 7px;color:#aabbd0}
+select,input{width:100%;padding:13px;background:#091525;color:white;border:1px solid #344c66;border-radius:8px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#159c70;color:white;font-weight:bold;margin-top:12px;font-size:15px}
+button.secondary{background:#263b52}
+button:disabled{opacity:.45}
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.higher{border:1px solid #159c70}
+.lower{border:1px solid #df5c66}
+.higher strong{color:#36d99a}
+.lower strong{color:#ff7781}
+small{color:#91a4bb}
+footer{text-align:center;color:#8295aa;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>TONY TRADER PRO</h1>
+<small>HIGHER / LOWER AUTOMATED SYSTEM</small>
+</div>
+<div class="status">● DEMO MODE</div>
+</header>
+
+<div class="card">
+<h2>System connection</h2>
+<p id="connection">Backend: Not connected</p>
+<p id="deriv">Deriv account: Not connected</p>
+<button onclick="connectBackend()">CONNECT SECURE BACKEND</button>
+</div>
+
+<div class="card">
+<h2>Account overview</h2>
+<div class="stats">
+<div class="stat">Account balance<strong id="balance">--</strong></div>
+<div class="stat">Profit / Loss<strong id="profit">$0.00</strong></div>
+<div class="stat">Trades today<strong id="trades">0</strong></div>
+<div class="stat">Account mode<strong>DEMO</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Market analysis</h2>
+<label>Select volatility market</label>
+<select id="market">
+<option>R_10</option>
+<option>R_25</option>
+<option>R_50</option>
+<option>R_75</option>
+<option>R_100</option>
+<option>1HZ10V</option>
+<option>1HZ25V</option>
+<option>1HZ50V</option>
+<option>1HZ75V</option>
+<option>1HZ100V</option>
+</select>
+<label>Stake per trade (USD)</label>
+<input id="stake" type="number" value="1" min="0.35" step="0.01">
+<label>Maximum daily loss (USD)</label>
+<input id="maxloss" type="number" value="2" min="0.01" step="0.01">
+<button class="secondary" onclick="analyze()">ANALYZE MARKET</button>
+<p id="analysis">Waiting for market data...</p>
+</div>
+
+<div class="card">
+<h2>Trading signals</h2>
+<div class="trade">
+<div class="stat higher">
+<strong>HIGHER</strong>
+<p id="higher">Waiting</p>
+</div>
+<div class="stat lower">
+<strong>LOWER</strong>
+<p id="lower">Waiting</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Paired trade execution</h2>
+<p>Two trades using the same stake: one Higher and one Lower.</p>
+<p>Combined stake: <strong id="total">$2.00</strong></p>
+<button disabled id="execute">EXECUTE BOTH TRADES</button>
+<small>Execution locked until the secure backend, demo authorization and risk checks are verified.</small>
+</div>
+
+<div class="card">
+<h2>Risk protection</h2>
+<p>Maximum loss: $2.00</p>
+<p>Mode: Demo only</p>
+<p>Live trading: Disabled</p>
+<p>Automatic execution: Disabled until testing is complete</p>
+</div>
+
+<footer>
+TONY TRADER PRO • Secure Demo Trading Dashboard<br>
+Never share your Deriv API token in this website.
+</footer>
+
+<script>
+const BACKEND_URL = "";
+
+async function connectBackend(){
+ const status=document.getElementById("connection");
+ if(!BACKEND_URL){
+  status.textContent="Backend URL has not been configured yet.";
+  return;
+ }
+ status.textContent="Checking secure backend...";
+ try{
+  const response=await fetch(BACKEND_URL+"/api/status");
+  if(!response.ok) throw new Error("Connection failed");
+  const data=await response.json();
+  status.textContent="Backend: "+(data.status||"Connected");
+ }catch(error){
+  status.textContent="Backend connection failed. Check server settings.";
+ }
+}
+
+function analyze(){
+ document.getElementById("analysis").textContent=
+ "Analysis requires a verified live market-data connection. No prediction generated yet.";
+ document.getElementById("higher").textContent="No signal";
+ document.getElementById("lower").textContent="No signal";
+}
+
+function updateStake(){
+ const stake=Number(document.getElementById("stake").value)||0;
+ document.getElementById("total").textContent=
+ "$"+(stake*2).toFixed(2);
+}
+document.getElementById("stake").addEventListener("input",updateStake);
+</script>
+</body>
+  </html>
+  
